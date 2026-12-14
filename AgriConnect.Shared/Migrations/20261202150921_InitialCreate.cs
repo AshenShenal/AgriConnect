@@ -28,26 +28,26 @@ namespace AgriConnect.Shared.Migrations
                     table.PrimaryKey("PK_RequestVerifications", x => x.RequestVerificationId);
                 });
 
-
-
-
-
-
-
-
-
-                
-
-
-
-
-
-
-
-
-
-
-
+                migrationBuilder.CreateTable(
+                name: "Users",
+                columns: table => new
+                {
+                    UserId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    FullName = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Email = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    PasswordHash = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Phone = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Address = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Role = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: false),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Users", x => x.UserId);
+                });
 
                  migrationBuilder.CreateTable(
                 name: "AgricultureOfficers",
@@ -98,30 +98,30 @@ namespace AgriConnect.Shared.Migrations
                         onDelete: ReferentialAction.Cascade);
                 });
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+                migrationBuilder.CreateTable(
+                name: "Suppliers",
+                columns: table => new
+                {
+                    SupplierId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    UserId = table.Column<int>(type: "int", nullable: false),
+                    CompanyName = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Email = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Phone = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Address = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    IsVerified = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Suppliers", x => x.SupplierId);
+                    table.ForeignKey(
+                        name: "FK_Suppliers_Users_UserId",
+                        column: x => x.UserId,
+                        principalTable: "Users",
+                        principalColumn: "UserId",
+                        onDelete: ReferentialAction.Cascade);
+                });
 
                  migrationBuilder.CreateTable(
                 name: "CropListings",
@@ -174,61 +174,62 @@ namespace AgriConnect.Shared.Migrations
                         onDelete: ReferentialAction.Restrict);
                 });
 
+                 migrationBuilder.CreateTable(
+                name: "Inventories",
+                columns: table => new
+                {
+                    InventoryId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    SupplierId = table.Column<int>(type: "int", nullable: false),
+                    ItemName = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    QuantityInStock = table.Column<int>(type: "int", nullable: false),
+                    Unit = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    UnitPrice = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    Status = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Inventories", x => x.InventoryId);
+                    table.ForeignKey(
+                        name: "FK_Inventories_Suppliers_SupplierId",
+                        column: x => x.SupplierId,
+                        principalTable: "Suppliers",
+                        principalColumn: "SupplierId",
+                        onDelete: ReferentialAction.Cascade);
+                });
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+            migrationBuilder.CreateTable(
+                name: "Quotations",
+                columns: table => new
+                {
+                    QuotationId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    SupplyRequestId = table.Column<int>(type: "int", nullable: false),
+                    SupplierId = table.Column<int>(type: "int", nullable: false),
+                    UnitPrice = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    Quantity = table.Column<int>(type: "int", nullable: false),
+                    TotalAmount = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    Notes = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Status = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Quotations", x => x.QuotationId);
+                    table.ForeignKey(
+                        name: "FK_Quotations_Suppliers_SupplierId",
+                        column: x => x.SupplierId,
+                        principalTable: "Suppliers",
+                        principalColumn: "SupplierId",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_Quotations_SupplyRequests_SupplyRequestId",
+                        column: x => x.SupplyRequestId,
+                        principalTable: "SupplyRequests",
+                        principalColumn: "SupplyRequestId",
+                        onDelete: ReferentialAction.Restrict);
+                });
 
 
                  migrationBuilder.CreateTable(
@@ -256,28 +257,30 @@ namespace AgriConnect.Shared.Migrations
                 });
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+                migrationBuilder.CreateTable(
+                name: "Deliveries",
+                columns: table => new
+                {
+                    DeliveryId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    OrderId = table.Column<int>(type: "int", nullable: false),
+                    Status = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    TrackingNumber = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    DeliveryAddress = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    EstimatedDeliveryDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    DeliveredAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Deliveries", x => x.DeliveryId);
+                    table.ForeignKey(
+                        name: "FK_Deliveries_Orders_OrderId",
+                        column: x => x.OrderId,
+                        principalTable: "Orders",
+                        principalColumn: "OrderId",
+                        onDelete: ReferentialAction.Restrict);
+                });
 
 
                  migrationBuilder.CreateIndex(
@@ -290,10 +293,11 @@ namespace AgriConnect.Shared.Migrations
                 table: "CropListings",
                 column: "FarmerId");
 
-
-
-
-
+                migrationBuilder.CreateIndex(
+                name: "IX_Deliveries_OrderId",
+                table: "Deliveries",
+                column: "OrderId",
+                unique: true);
 
 
                  migrationBuilder.CreateIndex(
@@ -301,10 +305,10 @@ namespace AgriConnect.Shared.Migrations
                 table: "Farmers",
                 column: "UserId");
 
-
-
-
-
+                migrationBuilder.CreateIndex(
+                name: "IX_Inventories_SupplierId",
+                table: "Inventories",
+                column: "SupplierId");
 
                 migrationBuilder.CreateIndex(
                 name: "IX_Orders_QuotationId",
@@ -312,35 +316,36 @@ namespace AgriConnect.Shared.Migrations
                 column: "QuotationId",
                 unique: true);
 
+                migrationBuilder.CreateIndex(
+                name: "IX_Quotations_SupplierId",
+                table: "Quotations",
+                column: "SupplierId");
 
+            migrationBuilder.CreateIndex(
+                name: "IX_Quotations_SupplyRequestId",
+                table: "Quotations",
+                column: "SupplyRequestId");
 
-
-
-
-
-
-
-
-
-
-
-
-
+            migrationBuilder.CreateIndex(
+                name: "IX_Suppliers_UserId",
+                table: "Suppliers",
+                column: "UserId");
 
                  migrationBuilder.CreateIndex(
                 name: "IX_SupplyRequests_FarmerId",
                 table: "SupplyRequests",
                 column: "FarmerId");
 
+                  migrationBuilder.CreateIndex(
+                name: "IX_Users_Email",
+                table: "Users",
+                column: "Email",
+                unique: true);
+        }
 
-
-
-
-
-
-
-
-
+        /// <inheritdoc />
+        protected override void Down(MigrationBuilder migrationBuilder)
+        {
 
                  migrationBuilder.DropTable(
                 name: "AgricultureOfficers");
@@ -348,11 +353,11 @@ namespace AgriConnect.Shared.Migrations
                 migrationBuilder.DropTable(
                 name: "CropListings");
 
+                 migrationBuilder.DropTable(
+                name: "Deliveries");
 
-
-
-
-
+                migrationBuilder.DropTable(
+                name: "Inventories");
 
                 migrationBuilder.DropTable(
                 name: "RequestVerifications");
@@ -360,17 +365,23 @@ namespace AgriConnect.Shared.Migrations
                  migrationBuilder.DropTable(
                 name: "Orders");
 
+                migrationBuilder.DropTable(
+                name: "Quotations");
 
-
-
-
-
+                migrationBuilder.DropTable(
+                name: "Suppliers");
 
                 migrationBuilder.DropTable(
                 name: "SupplyRequests");
 
                  migrationBuilder.DropTable(
                 name: "Farmers");
+
+                migrationBuilder.DropTable(
+                name: "Users");
+        }
+    }
+}
 
 
 
